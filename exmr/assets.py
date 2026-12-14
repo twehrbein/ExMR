@@ -54,7 +54,6 @@ class Assets:
             "SAM 3D Body checkpoint": self.sam_3d_body / "model.ckpt",
             "SAM 3D Body MHR model": self.sam_3d_body / "assets" / "mhr_model.pt",
             "HaMeR checkpoint": self.hamer / "hamer_ckpts" / "checkpoints" / "hamer.ckpt",
-            "MANO right hand model": self.hamer / "data" / "mano" / "MANO_RIGHT.pkl",
         }
         if pose_backend == "sapiens2":
             required["Sapiens2 1B pose weights"] = self.sapiens2

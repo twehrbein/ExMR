@@ -9,7 +9,7 @@ license; using ExMR means accepting those terms as well.
 | Component | Used for | License | Notes |
 |---|---|---|---|
 | [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body) | body image features | SAM License | git submodule `third_party/sam-3d-body` (b5c765a); gated weights on Hugging Face; acknowledge SAM in publications |
-| [HaMeR](https://github.com/geopavlakos/hamer) | hand image features | MIT | checkpoint requires the MANO model |
+| [HaMeR](https://github.com/geopavlakos/hamer) | hand image features | MIT | the checkpoint file also contains [MANO](https://mano.is.tue.mpg.de/) model data (non-commercial research license), which ExMR does not use |
 | [Sapiens2](https://github.com/facebookresearch/sapiens2) | 2D whole-body keypoints | Sapiens2 License | use restrictions apply; license text must be shipped with adapted code |
 | [RTMW](https://github.com/open-mmlab/mmpose) via [rtmlib](https://github.com/Tau-J/rtmlib) | 2D whole-body keypoints (alternative) | Apache-2.0 | |
 | [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) | person detection and tracking | AGPL-3.0 | |
@@ -21,7 +21,6 @@ license; using ExMR means accepting those terms as well.
 | Model | License |
 |---|---|
 | [SMPL-X](https://smpl-x.is.tue.mpg.de/) | non-commercial research license |
-| [MANO](https://mano.is.tue.mpg.de/) | non-commercial research license |
 
 ## Adapted source files
 

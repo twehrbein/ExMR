@@ -1,19 +1,25 @@
-"""HaMeR image features: the MANO decoder token of each hand, one pair per frame.
+"""HaMeR image features: the decoder token of each hand, one pair per frame.
 
 The hand crop (_crop_hand) is adapted from HaMeR's hamer/datasets/utils.py
 (https://github.com/geopavlakos/hamer, MIT License, Copyright (c) 2023 UC Regents, Georgios
 Pavlakos), see THIRD_PARTY_NOTICES.md.
 """
 
+import warnings
 from pathlib import Path
 
 import cv2
+import hamer.models.hamer
 import numpy as np
 import torch
 from hamer.configs import get_config
 from hamer.models import HAMER
 from torch.utils.data import DataLoader
 from tqdm import tqdm
+
+# HAMER also builds a MANO mesh layer, whose model file requires registration. The tokens do not
+# depend on it: replace it with an empty module.
+hamer.models.hamer.MANO = lambda **_: torch.nn.Identity()
 
 
 def hand_boxes_from_keypoints(kp2d, threshold, min_kpts=4):
@@ -45,14 +51,14 @@ def hand_boxes_from_keypoints(kp2d, threshold, min_kpts=4):
 class HamerHandFeatures:
     """Per-frame HaMeR tokens (1024-d) of both hands, given their bounding boxes.
 
-    The token (the MANO decoder output consumed by HaMeR's regression heads) is read with a
+    The token (the decoder output consumed by HaMeR's regression heads) is read with a
     forward hook. Hands are cropped like in HaMeR's demo; the left hand is mirrored, as HaMeR
     only models right hands. Frames without a hand box get an all-black crop.
 
     Args:
         data_dir: HaMeR's data directory (from its hamer_demo_data download): contains
-            hamer_ckpts/checkpoints/hamer.ckpt, hamer_ckpts/model_config.yaml,
-            data/mano_mean_params.npz, and the MANO model data/mano/MANO_RIGHT.pkl
+            hamer_ckpts/checkpoints/hamer.ckpt, hamer_ckpts/model_config.yaml and
+            data/mano_mean_params.npz (the MANO model itself is not needed)
         fp16: run the network under float16 autocast (~1.9x faster, tokens nearly identical)
     """
 
@@ -62,7 +68,6 @@ class HamerHandFeatures:
         data_dir = Path(data_dir)
         cfg = get_config(str(data_dir / "hamer_ckpts" / "model_config.yaml"))
         cfg.defrost()
-        cfg.MANO.MODEL_PATH = str(data_dir / "data" / "mano")
         cfg.MANO.MEAN_PARAMS = str(data_dir / "data" / "mano_mean_params.npz")
         if cfg.MODEL.BACKBONE.TYPE == "vit" and "BBOX_SHAPE" not in cfg.MODEL:
             cfg.MODEL.BBOX_SHAPE = [192, 256]
@@ -71,7 +76,9 @@ class HamerHandFeatures:
         self.cfg = cfg
         # like hamer.models.load_hamer, without the renderer; built on the GPU: initializing the
         # weights on the CPU takes ~2 s, and the checkpoint replaces them anyway
-        with torch.device(device):
+        with torch.device(device), warnings.catch_warnings():
+            # the checkpoint's MANO arrays
+            warnings.filterwarnings("ignore", message="Found keys that are not in the model")
             self.model = HAMER.load_from_checkpoint(
                 str(data_dir / "hamer_ckpts" / "checkpoints" / "hamer.ckpt"),
                 strict=False,

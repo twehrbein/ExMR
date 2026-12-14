@@ -11,7 +11,7 @@ runs ExMR natively on Windows, with its own installer and its own copy of ExMR.
 > [!IMPORTANT]
 > Request access to [SAM 3D Body](https://huggingface.co/facebook/sam-3d-body-dinov3) on Hugging Face
 > before you start: its weights are gated and access is approved manually, which can take a while.
-> SMPL-X and MANO need a (free) registration too, see [model files](#3-model-files).
+> SMPL-X needs a (free) registration too, see [model files](#3-model-files).
 
 ## 1. Code
 
@@ -107,20 +107,18 @@ CUDA_HOME=$CONDA_PREFIX pip install --no-build-isolation --no-deps -e third_part
 
 ## 3. Model files
 
-Three models need a (free) registration or access request first:
+Two models need a (free) registration or access request first:
 
 * **SMPL-X**: register at [smpl-x.is.tue.mpg.de](https://smpl-x.is.tue.mpg.de) and download
   `models_smplx_v1_1.zip` ("SMPL-X v1.1 (NPZ+PKL)").
-* **MANO**: register at [mano.is.tue.mpg.de](https://mano.is.tue.mpg.de) and download
-  `mano_v1_2.zip` ("Models & Code").
 * **SAM 3D Body** is gated on Hugging Face: request access at
   [facebook/sam-3d-body-dinov3](https://huggingface.co/facebook/sam-3d-body-dinov3) and, once
   approved, log in with `hf auth login`.
 
-Then download everything else and unpack the two zips (~12 GB, about 10 minutes):
+Then download everything else and unpack the zip (~12 GB, about 10 minutes):
 
 ```bash
-python tools/download_models.py --smplx_zip models_smplx_v1_1.zip --mano_zip mano_v1_2.zip
+python tools/download_models.py --smplx_zip models_smplx_v1_1.zip
 # optional DPVO weights: add --dpvo
 ```
 
@@ -143,8 +141,7 @@ checkpoints/
 │                                          assets/mhr_model.pt
 ├── hamer/                                 hand features (HaMeR's hamer_demo_data):
 │   ├── hamer_ckpts/                       checkpoints/hamer.ckpt, model_config.yaml
-│   └── data/                              mano_mean_params.npz,
-│                                          mano/MANO_RIGHT.pkl (register at mano.is.tue.mpg.de)
+│   └── data/                              mano_mean_params.npz
 └── dpvo/dpvo.pth                          optional, for --mode accurate / --vo dpvo
 ```
 
